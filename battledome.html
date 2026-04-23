@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BattleDome">
+<title>BattleDome</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #060608;
+    font-family: -apple-system, BlinkMacSystemFont, monospace;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #statusbar {
+    background: rgba(8,8,14,0.97);
+    border-bottom: 1px solid rgba(255,70,20,0.3);
+    padding: 10px 16px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    z-index: 100;
+  }
+
+  #badge {
+    font-size: 11px;
+    font-weight: 900;
+    color: #ff4614;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  #status {
+    font-size: 10px;
+    color: rgba(255,255,255,0.35);
+    text-align: center;
+    transition: color 0.3s;
+  }
+
+  #status.connected {
+    color: #ff4614;
+  }
+
+  #server {
+    font-size: 10px;
+    color: #1fcc55;
+    font-family: monospace;
+    letter-spacing: -0.02em;
+  }
+
+  #gameframe {
+    flex: 1;
+    width: 100%;
+    border: none;
+    display: block;
+  }
+
+  /* Loading screen */
+  #loader {
+    position: fixed;
+    inset: 0;
+    background: #060608;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+    transition: opacity 0.5s;
+  }
+
+  #loader.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .sword {
+    font-size: 56px;
+    animation: pulse 1.5s ease-in-out infinite;
+    margin-bottom: 16px;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1) rotate(-10deg); opacity: 1; }
+    50% { transform: scale(1.1) rotate(10deg); opacity: 0.7; }
+  }
+
+  .loader-title {
+    font-size: 24px;
+    font-weight: 900;
+    color: #ff4614;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .loader-sub {
+    font-size: 12px;
+    color: rgba(255,255,255,0.3);
+    letter-spacing: 0.05em;
+  }
+
+  .progress-bar {
+    width: 200px;
+    height: 2px;
+    background: rgba(255,70,20,0.15);
+    border-radius: 2px;
+    margin-top: 24px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: #ff4614;
+    border-radius: 2px;
+    animation: load 2s ease-in-out forwards;
+  }
+
+  @keyframes load {
+    0% { width: 0%; }
+    60% { width: 75%; }
+    100% { width: 100%; }
+  }
+
+  /* Warning screen shown if iframe blocked */
+  #warning {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #060608;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    padding: 32px;
+    z-index: 998;
+  }
+
+  #warning.show { display: flex; }
+
+  .warn-icon { font-size: 48px; margin-bottom: 16px; }
+
+  .warn-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: #ff4614;
+    margin-bottom: 12px;
+  }
+
+  .warn-body {
+    font-size: 13px;
+    color: rgba(255,255,255,0.5);
+    line-height: 1.7;
+    max-width: 300px;
+    margin-bottom: 24px;
+  }
+
+  .warn-btn {
+    background: #ff4614;
+    color: white;
+    border: none;
+    padding: 14px 28px;
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 10px;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+  }
+
+  .step {
+    background: rgba(255,70,20,0.08);
+    border: 1px solid rgba(255,70,20,0.2);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    text-align: left;
+    font-size: 13px;
+    color: rgba(255,255,255,0.6);
+    max-width: 300px;
+    width: 100%;
+    line-height: 1.5;
+  }
+
+  .step strong { color: #ff4614; }
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="sword">⚔️</div>
+  <div class="loader-title">BattleDome</div>
+  <div class="loader-sub">Connecting to 51.91.19.175:444</div>
+  <div class="progress-bar"><div class="progress-fill"></div></div>
+</div>
+
+<div id="statusbar">
+  <div id="badge">⚔ BattleDome</div>
+  <div id="status">Loading slither.io...</div>
+  <div id="server">51.91.19.175:444</div>
+</div>
+
+<iframe
+  id="gameframe"
+  src="https://slither.io"
+  allow="autoplay; fullscreen; microphone; camera"
+  sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-top-navigation"
+></iframe>
+
+<div id="warning">
+  <div class="warn-icon">⚠️</div>
+  <div class="warn-title">Iframe Blocked</div>
+  <div class="warn-body">
+    Safari blocked slither.io from loading inside this page. Use this workaround:
+  </div>
+  <div class="step">1. <strong>Open slither.io</strong> normally in Safari</div>
+  <div class="step">2. Paste the <strong>bookmarklet</strong> below into the URL bar and tap Go</div>
+  <div class="step" id="bookmarklet-box" style="word-break:break-all; font-family:monospace; font-size:11px; color:#1fcc55;"></div>
+  <div class="step">3. The WebSocket will be <strong>redirected to BattleDome</strong> automatically</div>
+  <button class="warn-btn" onclick="copyBookmarklet()">Copy Bookmarklet</button>
+</div>
+
+<script>
+// ─── BattleDome config ───────────────────────────────────────────
+const BD_HOST = '51.91.19.175';
+const BD_PORT = 444;
+const BD_URL  = 'ws://' + BD_HOST + ':' + BD_PORT;
+
+// ─── The actual WebSocket intercept script ───────────────────────
+const interceptCode = `
+(function() {
+  if (window.__bdPatched) return;
+  window.__bdPatched = true;
+
+  const BD = '${BD_URL}';
+  const _WS = window.WebSocket;
+
+  window.WebSocket = function(url, protocols) {
+    var orig = url;
+    if (typeof url === 'string' && url.match(/\\d+\\.\\d+\\.\\d+\\.\\d+/)) {
+      url = BD;
+      console.log('[BD] ' + orig + ' -> ' + BD);
+      try { window.top.postMessage({type:'bd_connected'}, '*'); } catch(e) {}
+    }
+    return protocols ? new _WS(url, protocols) : new _WS(url);
+  };
+  window.WebSocket.prototype = _WS.prototype;
+  window.WebSocket.CONNECTING = _WS.CONNECTING;
+  window.WebSocket.OPEN       = _WS.OPEN;
+  window.WebSocket.CLOSING    = _WS.CLOSING;
+  window.WebSocket.CLOSED     = _WS.CLOSED;
+
+  console.log('[BD] Interceptor active -> ' + BD);
+})();
+`;
+
+// ─── Bookmarklet (fallback if iframe blocked) ────────────────────
+const bookmarklet = 'javascript:' + encodeURIComponent(interceptCode);
+
+document.getElementById('bookmarklet-box').textContent = bookmarklet.substring(0, 120) + '...';
+
+function copyBookmarklet() {
+  navigator.clipboard.writeText(bookmarklet).then(() => {
+    document.querySelector('.warn-btn').textContent = 'Copied!';
+    setTimeout(() => document.querySelector('.warn-btn').textContent = 'Copy Bookmarklet', 2000);
+  }).catch(() => {
+    prompt('Copy this:', bookmarklet);
+  });
+}
+
+// ─── Inject into iframe ──────────────────────────────────────────
+const frame = document.getElementById('gameframe');
+const status = document.getElementById('status');
+const loader = document.getElementById('loader');
+
+frame.addEventListener('load', () => {
+  // Hide loader
+  setTimeout(() => loader.classList.add('hidden'), 800);
+
+  // Try to inject script into iframe
+  try {
+    const doc = frame.contentDocument || frame.contentWindow.document;
+    if (doc && doc.body) {
+      const s = doc.createElement('script');
+      s.textContent = interceptCode;
+      doc.head.appendChild(s);
+      status.textContent = 'Ready — WebSocket interceptor active';
+    } else {
+      throw new Error('no doc');
+    }
+  } catch(e) {
+    // Cross-origin block — show warning with bookmarklet fallback
+    setTimeout(() => loader.classList.add('hidden'), 800);
+    document.getElementById('warning').classList.add('show');
+    status.textContent = 'See instructions below';
+  }
+});
+
+// Detect redirect message from iframe
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'bd_connected') {
+    status.textContent = '⚔ Connected to BattleDome!';
+    status.classList.add('connected');
+  }
+});
+
+// Detect if iframe fails to load at all (X-Frame-Options)
+frame.addEventListener('error', () => {
+  loader.classList.add('hidden');
+  document.getElementById('warning').classList.add('show');
+});
+
+// Timeout fallback — if no load event after 8s, show warning
+setTimeout(() => {
+  if (!loader.classList.contains('hidden')) {
+    loader.classList.add('hidden');
+    document.getElementById('warning').classList.add('show');
+  }
+}, 8000);
+</script>
+</body>
+</html>
